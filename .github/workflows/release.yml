@@ -1,0 +1,25 @@
+# Erstellt bei jedem Tag v* einen GitHub-Release mit der App als ZIP zum Herunterladen.
+# Release-Text kommt aus release-notes/<tag>.md (falls vorhanden).
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paket bauen
+        run: |
+          mkdir -p dist/HolonetCommand
+          cp -r index.html app.js data.js graphics.js styles.css sw.js manifest.webmanifest icons README.md DEPLOY.md dist/HolonetCommand/
+          cd dist && zip -r "HolonetCommand-${GITHUB_REF_NAME}.zip" HolonetCommand
+      - name: Release erstellen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES="release-notes/${GITHUB_REF_NAME}.md"
+          if [ -f "$NOTES" ]; then ARGS=(--notes-file "$NOTES"); else ARGS=(--generate-notes); fi
+          gh release create "$GITHUB_REF_NAME" "dist/HolonetCommand-${GITHUB_REF_NAME}.zip" --title "Holonet Command ${GITHUB_REF_NAME}" "${ARGS[@]}"

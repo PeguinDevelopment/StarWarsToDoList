@@ -59,6 +59,36 @@
     </svg>`;
   }
 
+  // Meister Pinn: eigener Mentor fürs Tutorial – kleiner Pinguin in brauner Kutte mit Kapuze und Leuchtstab
+  function mentor(size = 96, talking = false) {
+    return `<svg class="mentor ${talking ? 'talk' : ''}" viewBox="0 0 120 140" width="${size}" height="${size * 140 / 120}" aria-hidden="true">
+      <ellipse cx="60" cy="134" rx="36" ry="5" fill="#000" opacity=".35"/>
+      <!-- Leuchtstab -->
+      <rect x="98" y="34" width="5" height="62" rx="2.5" fill="var(--accent)" class="staff"/>
+      <rect x="97" y="92" width="7" height="30" rx="2" fill="#6b5a44"/>
+      <!-- Kutte -->
+      <path d="M22 70 Q20 118 30 128 H90 Q100 118 98 70 Q60 58 22 70 Z" fill="#7a5c3e" stroke="#4e3a26" stroke-width="2"/>
+      <path d="M60 66 V128" stroke="#4e3a26" stroke-width="2" opacity=".6"/>
+      <rect x="30" y="96" width="60" height="7" rx="3" fill="#4e3a26"/>
+      <!-- Körper & Bauch -->
+      <ellipse cx="60" cy="64" rx="30" ry="34" fill="#1d2533"/>
+      <ellipse cx="60" cy="72" rx="19" ry="24" fill="#f4f1ea"/>
+      <!-- Kapuze -->
+      <path d="M24 60 Q22 14 60 12 Q98 14 96 60 Q92 40 60 36 Q28 40 24 60 Z" fill="#8a6a48" stroke="#4e3a26" stroke-width="2"/>
+      <!-- Gesicht -->
+      <ellipse cx="49" cy="52" rx="7" ry="6" fill="#fff"/><ellipse cx="71" cy="52" rx="7" ry="6" fill="#fff"/>
+      <circle cx="50" cy="53" r="3.2" fill="#111"/><circle cx="72" cy="53" r="3.2" fill="#111"/>
+      <circle cx="51" cy="52" r="1" fill="#fff"/><circle cx="73" cy="52" r="1" fill="#fff"/>
+      <path d="M42 47 Q49 44 56 47 M64 47 Q71 44 78 47" stroke="#1d2533" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M53 60 L67 60 L60 ${talking ? 70 : 67} Z" fill="#f2a33a" class="beak"/>
+      <ellipse cx="42" cy="62" rx="4" ry="2.4" fill="#f7a8a8" opacity=".55"/><ellipse cx="78" cy="62" rx="4" ry="2.4" fill="#f7a8a8" opacity=".55"/>
+      <!-- Flügel hält den Stab -->
+      <path d="M88 70 Q102 76 100 92" stroke="#1d2533" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <!-- Füße -->
+      <ellipse cx="48" cy="129" rx="9" ry="4" fill="#f2a33a"/><ellipse cx="72" cy="129" rx="9" ry="4" fill="#f2a33a"/>
+    </svg>`;
+  }
+
   // Fraktions-Abzeichen: eigene geometrische Zeichen (keine Original-Logos)
   const EMBLEMS = {
     rebellen: '<path d="M50 10 L60 40 L90 40 L66 58 L75 88 L50 70 L25 88 L34 58 L10 40 L40 40 Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>',
@@ -76,5 +106,5 @@
     return out;
   }
 
-  window.GFX = { planet, ship, droid, emblem, starfield };
+  window.GFX = { planet, ship, droid, mentor, emblem, starfield };
 })();

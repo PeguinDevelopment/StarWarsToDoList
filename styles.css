@@ -319,3 +319,30 @@ textarea.inp { resize: vertical; }
   .quick { flex-wrap: wrap; } .quick input { flex-basis: 100%; } .quick select { max-width: none; flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+
+/* Missionen: Abschnitts-Köpfe und Gruppenkarten */
+.sec-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 2px 0; }
+.sec-head h2 { font-size: 12px; color: var(--muted); }
+.group .card-head h2 { font-size: 14px; }
+.clickable { cursor: pointer; }
+.clickable:hover { color: var(--accent); }
+.card.empty p { margin: 0 0 8px; }
+.group .quick { flex-wrap: nowrap !important; }
+.group .quick input { flex: 1 1 auto !important; }
+
+/* Tutorial mit Meister Pinn */
+#tut { position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom)); z-index: 95; display: flex; justify-content: center; padding: 0 10px; pointer-events: none; }
+#tut[hidden] { display: none; }
+.tut-box { pointer-events: auto; width: min(600px, 100%); display: flex; align-items: flex-end; gap: 4px; animation: up2 .25s ease-out; }
+.tut-pinn { flex: none; margin-bottom: -6px; filter: drop-shadow(0 0 12px var(--glow)); }
+.tut-pinn .staff { filter: drop-shadow(0 0 6px var(--accent)); }
+.mentor.talk .beak { animation: beak .5s ease-in-out 3; transform-origin: 60px 60px; }
+@keyframes beak { 50% { transform: scaleY(.6); } }
+.tut-bubble { flex: 1; background: #0b111d; border: 1px solid var(--accent); border-radius: 12px 12px 12px 2px; padding: 12px 14px; box-shadow: 0 0 30px var(--glow); }
+.tut-bubble p { margin: 4px 0 10px; font-size: 14.5px; }
+.tut-name { font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); display: flex; justify-content: space-between; }
+.tut-name span { color: var(--muted); }
+.tut-btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.tut-hl { position: relative; z-index: 61; box-shadow: 0 0 0 3px var(--accent), 0 0 0 100vmax rgba(0, 0, 0, .6) !important; border-radius: 10px; }
+#nav:has(.tut-hl) { z-index: 61; }
+@keyframes up2 { from { transform: translateY(20px); opacity: 0; } }

@@ -49,6 +49,7 @@
       msg: null,          // letzter Funkspruch { from, text, at }
       lastTribute: isoDay(),
       settings: { focusMin: 25 },
+      tutorialDone: false,
     };
   }
   function migrate(s) {
@@ -69,7 +70,7 @@
     catch (e) { toast('⚠ Speichern fehlgeschlagen – bitte ein Backup exportieren.'); }
   }
 
-  const ui = { view: 'bruecke', filter: 'alle', showDone: false, sheet: null, holoTimer: 0, undo: null };
+  const ui = { tut: null, view: 'bruecke', filter: 'alle', showDone: false, sheet: null, holoTimer: 0, undo: null };
   const F = () => D.FACTIONS[state.faction] || D.FACTIONS.rebellen;
 
   // ---------- Abgeleitete Werte ----------
@@ -356,7 +357,7 @@
     `<span class="res r-${k}" title="${r.name}"><b>${r.icon}</b>${Math.floor(state.res[k] || 0)}</span>`).join('')}</div>`;
   const sizePips = n => `<span class="pips" title="Aufwand: ${D.SIZES[n]}">${'▮'.repeat(n)}${'▯'.repeat(3 - n)}</span>`;
 
-  function taskRow(t) {
+  function taskRow(t, inGroup = false) {
     const subsDone = t.subs.filter(s => s.done).length;
     const overdue = !t.done && t.due && t.due < isoDay();
     const p = targetPlanet(t);
@@ -365,7 +366,7 @@
       <button class="task-main" data-action="edit-task" data-id="${t.id}">
         <span class="task-title">${t.important ? '<b class="imp-mark">!</b> ' : ''}${esc(t.title)}</span>
         <span class="task-meta">
-          <span class="tag ${p ? 'tag-planet' : ''}">${p ? G.planet(p, 14) : ''}${esc(targetName(t))}</span>
+          ${inGroup === true ? '' : `<span class="tag ${p ? 'tag-planet' : ''}">${p ? G.planet(p, 14) : ''}${esc(targetName(t))}</span>`}
           ${t.kind !== 'mission' ? `<span class="tag kind">${D.KINDS[t.kind].icon} ${D.KINDS[t.kind].name}</span>` : ''}
           ${t.due && !t.done ? `<span class="tag ${overdue ? 'warn' : ''}">⏱ ${dueLabel(t.due)}</span>` : ''}
           ${t.repeat ? `<span class="tag">↻ ${RLABEL[t.repeat]}</span>` : ''}
@@ -379,8 +380,8 @@
 
   function targetOptions(sel) {
     const mods = state.modules.filter(m => !m.passed);
-    return `${mods.length ? `<optgroup label="Studium (Planeten)">${mods.map(m => `<option value="m:${m.id}" ${sel === 'm:' + m.id ? 'selected' : ''}>${esc(m.name)} · ${esc(planetById(m.planet)?.name || '')}</option>`).join('')}</optgroup>` : ''}
-      <optgroup label="Nebenmissionen">${state.sectors.map(s => `<option value="s:${s.id}" ${sel === 's:' + s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`;
+    return `${mods.length ? `<optgroup label="Studium · Fächer">${mods.map(m => `<option value="m:${m.id}" ${sel === 'm:' + m.id ? 'selected' : ''}>${esc(m.name)} · ${esc(planetById(m.planet)?.name || '')}</option>`).join('')}</optgroup>` : ''}
+      <optgroup label="Alltag · Nebenmissionen">${state.sectors.map(s => `<option value="s:${s.id}" ${sel === 's:' + s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`;
   }
 
   function radarItems(days = 14) {
@@ -415,6 +416,10 @@
       ${pending.map(m => `<section class="card alert"><div><b>Ergebnis melden:</b> Klausur ${esc(m.name)} (${fmtDay(m.exam)})</div>
         <div class="row gap"><button class="btn" data-action="exam-pass" data-id="${m.id}">Bestanden</button><button class="btn ghost" data-action="exam-fail" data-id="${m.id}">Nicht bestanden</button></div></section>`).join('')}
 
+      ${state.modules.length ? '' : `<section class="card empty"><div class="eyebrow">Erste Schritte</div>
+        <p><b>1.</b> Fächer anlegen – jedes wird ein Planet. <b>2.</b> Im Fach Missionen eintragen (Übungsblätter, Abgaben, Lernthemen). <b>3.</b> Abhaken, Ressourcen sammeln, in der Werft Schiffe bauen.</p>
+        <button class="btn big" data-action="new-module">＋ Erstes Fach anlegen</button></section>`}
+
       <section class="card holo-card"><div class="holo-from">⟟ Funkspruch von ${esc(msg.from)}</div><div class="holo-text">${esc(msg.text)}</div></section>
 
       <section class="card jump-card">
@@ -434,7 +439,7 @@
           : `<p class="muted small">Keine Missionen für heute fällig. Plane welche mit Datum oder markiere sie als wichtig.</p>`}
       </section>
 
-      <section class="card">
+      <section class="card radar-card">
         <div class="card-head"><h2>Deadline-Radar</h2><span class="muted small">14 Tage · Klausuren 30</span></div>
         ${radar.length ? `<ul class="radar">${radar.map(r => {
           const n = daysLeft(r.due), lvl = n <= 2 ? 'red' : n <= 7 ? 'amber' : 'ok';
@@ -452,7 +457,7 @@
     const def = where === 'bruecke' ? '' : (ui.filter.startsWith('m:') || ui.filter.startsWith('s:') ? ui.filter : '');
     return `<form class="quick" data-submit="quick-add" data-where="${where}">
       <input class="inp" name="title" placeholder="Neue Mission …" autocomplete="off" required>
-      <select class="inp" name="target">${def ? '' : '<option value="">Ziel wählen …</option>'}${targetOptions(def)}</select>
+      <select class="inp" name="target" aria-label="Fach oder Sektor">${targetOptions(def)}</select>
       <button class="btn" aria-label="Hinzufügen">＋</button>
     </form>`;
   }
@@ -481,13 +486,13 @@
     const per = tributePerDay();
     return `
       <section class="card map-card"><div class="map-scroll">${map}</div>
-        <div class="legend small"><span><i class="lg mod"></i>Modul (Ring = Bereitschaft)</span><span><i class="lg owned"></i>erobert</span><span><i class="lg free"></i>frei</span>
+        <div class="legend small"><span><i class="lg mod"></i>Fach (Ring = Bereitschaft)</span><span><i class="lg owned"></i>erobert</span><span><i class="lg free"></i>frei</span>
           <span>Flottenstärke <b>${fleetPower()}</b></span><span>Tribut/Tag ${Object.keys(per).length ? fmtRes(per) : '–'}</span></div>
       </section>
       <section class="card">
-        <div class="card-head"><h2>Feldzug: Module</h2><button class="btn small" data-action="new-module">＋ Modul</button></div>
+        <div class="card-head"><h2>Feldzug: Fächer</h2><button class="btn small" data-action="new-module">＋ Fach</button></div>
         ${state.modules.length ? `<ul class="modules">${state.modules.slice().sort((a, b) => a.passed - b.passed || (a.exam || '9') .localeCompare(b.exam || '9')).map(moduleCard).join('')}</ul>`
-          : `<p class="muted">Leg deine Module an. Jedes Modul wird ein Planet, den du mit erledigten Missionen einnimmst. Die bestandene Klausur sichert ihn.</p>`}
+          : `<p class="muted">Leg deine Fächer an. Jedes Fach wird ein Planet, den du mit erledigten Missionen einnimmst. Die bestandene Klausur sichert ihn.</p>`}
       </section>`;
   }
   function moduleCard(m) {
@@ -504,38 +509,55 @@
     </li>`;
   }
 
+  /* Missionen: oben Studium (je Fach eine Karte = Planet), darunter Alltag (je Sektor eine Karte).
+     Jede Karte hat ihr eigenes Eingabefeld – man sieht immer, wo eine Mission landet. */
+  function groupCard(g) {
+    const open = sortTasks(g.list);
+    return `<section class="card group">
+      <div class="card-head">
+        <h2 ${g.kind === 'm' ? `class="clickable" data-action="open-module" data-id="${g.id}" title="Fach öffnen"` : ''}>${g.planet ? G.planet(g.planet, 26, { progress: g.progress }) : `<i class="dot" style="background:${g.color}"></i>`} ${esc(g.title)}</h2>
+        <span class="muted small">${esc(g.sub)}</span>
+      </div>
+      <form class="quick" data-submit="quick-add" data-where="group" data-target="${g.kind}:${g.id}">
+        <input class="inp" name="title" placeholder="Mission für ${esc(g.title)} …" autocomplete="off" required><button class="btn" aria-label="Hinzufügen">＋</button>
+      </form>
+      ${open.length ? `<ul class="tasks">${open.map(t => taskRow(t, true)).join('')}</ul>` : ''}
+      <button class="link small" data-action="new-task" data-target="${g.kind}:${g.id}">＋ mit Details (Abgabe, Datum, Teilziele …)</button>
+    </section>`;
+  }
   function viewMissionen() {
-    const chips = [['alle', 'Alle'], ['studium', 'Studium'], ['neben', 'Nebenmissionen'],
-      ...state.modules.filter(m => !m.passed).map(m => ['m:' + m.id, m.name])];
-    const fl = ui.filter;
-    const match = t => fl === 'alle' || (fl === 'studium' && t.moduleId) || (fl === 'neben' && !t.moduleId)
-      || (fl.startsWith('m:') && t.moduleId === fl.slice(2)) || (fl.startsWith('s:') && t.sectorId === fl.slice(2));
-    const ts = state.tasks.filter(match);
-    const groups = [];
-    if (fl !== 'neben' && !fl.startsWith('s:')) for (const m of state.modules) {
-      if (fl.startsWith('m:') && fl.slice(2) !== m.id) continue;
-      const list = ts.filter(t => t.moduleId === m.id && !t.done);
-      if (list.length || fl === 'm:' + m.id) groups.push({ title: m.name, sub: planetById(m.planet)?.name, planet: planetById(m.planet), list });
+    const fl = ['alle', 'studium', 'alltag'].includes(ui.filter) ? ui.filter : 'alle';
+    const active = state.modules.filter(m => !m.passed);
+    const open = state.tasks.filter(t => !t.done);
+    const nStudy = open.filter(t => moduleById(t.moduleId) && !moduleById(t.moduleId).passed).length;
+    const nSide = open.filter(t => !t.moduleId).length;
+    let html = `<div class="chips">${[['alle', 'Alle'], ['studium', `Studium · ${nStudy}`], ['alltag', `Alltag · ${nSide}`]]
+      .map(([k, l]) => `<button class="chip ${fl === k ? 'on' : ''}" data-action="filter" data-f="${k}">${l}</button>`).join('')}</div>`;
+    if (fl !== 'alltag') {
+      html += `<div class="sec-head"><h2>Studium · Fächer</h2><button class="btn small" data-action="new-module">＋ Fach</button></div>`;
+      if (!active.length) html += `<section class="card empty">
+        <p><b>Noch keine Fächer angelegt.</b></p>
+        <p class="muted small">So ist es aufgebaut: <b>Fach</b> (z. B. „Mechanik 2“) → darin <b>Missionen</b> (z. B. „Übungsblatt 4“) → optional <b>Teilziele</b> (z. B. „Aufgabe 1, 2, 3“). Jedes Fach wird ein Planet in der Galaxie.</p>
+        <button class="btn big" data-action="new-module">＋ Erstes Fach anlegen</button></section>`;
+      for (const m of active) {
+        const p = planetById(m.planet), list = open.filter(t => t.moduleId === m.id), r = readiness(m);
+        html += groupCard({ kind: 'm', id: m.id, title: m.name, planet: p, progress: r, list,
+          sub: `${list.length} offen · ${Math.round(r * 100)} %${m.exam && m.exam >= isoDay() ? ` · Klausur in ${daysLeft(m.exam)} T.` : ''}` });
+      }
     }
-    if (fl === 'alle' || fl === 'neben' || fl.startsWith('s:')) for (const s of state.sectors) {
-      if (fl.startsWith('s:') && fl.slice(2) !== s.id) continue;
-      const list = ts.filter(t => !t.moduleId && t.sectorId === s.id && !t.done);
-      if (list.length || fl.startsWith('s:')) groups.push({ title: s.name, sub: 'Nebenmission', list, color: s.color });
+    if (fl !== 'studium') {
+      html += `<div class="sec-head"><h2>Alltag · Nebenmissionen</h2><button class="btn small ghost" data-action="open-settings">Sektoren ändern</button></div>`;
+      for (const s of state.sectors) {
+        const list = open.filter(t => !t.moduleId && t.sectorId === s.id);
+        html += groupCard({ kind: 's', id: s.id, title: s.name, color: s.color, list, sub: `${list.length} offen` });
+      }
+      const orphan = open.filter(t => !t.moduleId && !sectorById(t.sectorId));
+      if (orphan.length) html += `<section class="card"><div class="card-head"><h2>Ohne Zuordnung</h2></div><ul class="tasks">${orphan.map(taskRow).join('')}</ul></section>`;
     }
-    const orphan = ts.filter(t => !t.done && !moduleById(t.moduleId) && !sectorById(t.sectorId));
-    if (orphan.length) groups.push({ title: 'Ohne Ziel', list: orphan });
-    const done = ts.filter(t => t.done).sort((a, b) => b.doneAt - a.doneAt);
-    return `
-      <div class="chips">${chips.map(([k, l]) => `<button class="chip ${fl === k ? 'on' : ''}" data-action="filter" data-f="${k}">${esc(l)}</button>`).join('')}
-        ${state.sectors.map(s => `<button class="chip ${fl === 's:' + s.id ? 'on' : ''}" data-action="filter" data-f="s:${s.id}">${esc(s.name)}</button>`).join('')}</div>
-      <section class="card">${quickAdd('missionen')}
-        <button class="link small" data-action="new-task">Ausführlich anlegen (Typ, Datum, Teilziele …)</button></section>
-      ${groups.map(g => `<section class="card">
-        <div class="card-head"><h2>${g.planet ? G.planet(g.planet, 22) : g.color ? `<i class="dot" style="background:${g.color}"></i>` : ''} ${esc(g.title)}</h2><span class="muted small">${esc(g.sub || '')} · ${g.list.length} offen</span></div>
-        ${g.list.length ? `<ul class="tasks">${sortTasks(g.list).map(taskRow).join('')}</ul>` : '<p class="muted small">Keine offenen Missionen.</p>'}
-      </section>`).join('') || '<section class="card"><p class="muted">Noch keine Missionen. Leg oben eine an.</p></section>'}
-      ${done.length ? `<section class="card"><button class="link" data-action="toggle-done">${ui.showDone ? '▾' : '▸'} Erledigt (${done.length})</button>
-        ${ui.showDone ? `<ul class="tasks">${done.slice(0, 60).map(taskRow).join('')}</ul>` : ''}</section>` : ''}`;
+    const done = state.tasks.filter(t => t.done && (fl === 'alle' || (fl === 'studium') === !!t.moduleId)).sort((a, b) => b.doneAt - a.doneAt);
+    if (done.length) html += `<section class="card"><button class="link" data-action="toggle-done">${ui.showDone ? '▾' : '▸'} Erledigt (${done.length})</button>
+      ${ui.showDone ? `<ul class="tasks">${done.slice(0, 60).map(taskRow).join('')}</ul>` : ''}</section>`;
+    return html;
   }
 
   function viewWerft() {
@@ -571,7 +593,7 @@
           const c = D.shipClass(s.ship);
           return `<li>${G.ship(c, 44)}<div class="bp-txt"><b>${esc(s.name || D.shipName(s.ship))}</b><small>${D.CLASSES[c]?.name || ''} · Kampfkraft ${D.CLASSES[c]?.power || 0}</small></div>
             <select class="inp small" data-change="station" data-id="${s.id}"><option value="">Im Hangar</option>${stationOptions(s)}</select></li>`;
-        }).join('')}</ul><p class="small muted">Ein stationiertes Schiff verdoppelt den Tribut seines Planeten (eroberte Systeme, bestandene Module).</p>`
+        }).join('')}</ul><p class="small muted">Ein stationiertes Schiff verdoppelt den Tribut seines Planeten (eroberte Systeme, bestandene Fächer).</p>`
           : '<p class="muted small">Noch keine Schiffe. Fertige Bauteile und bau dein erstes Schiff.</p>'}
       </section>`;
   }
@@ -603,7 +625,7 @@
         </div></section>
       <section class="card"><div class="card-head"><h2>Fokus-Stunden pro Woche</h2></div>${bars(wkFocus, maxF, v => (Math.round(v * 10) / 10).toString().replace('.', ','))}</section>
       <section class="card"><div class="card-head"><h2>Missionen pro Woche</h2></div>${bars(wkTasks, maxT, v => v)}</section>
-      ${modH.length ? `<section class="card"><div class="card-head"><h2>Fokus je Modul</h2></div>
+      ${modH.length ? `<section class="card"><div class="card-head"><h2>Fokus je Fach</h2></div>
         <ul class="hbars">${modH.map(x => `<li><span>${esc(x.m.name)}</span><i style="width:${(x.h / maxH * 100).toFixed(1)}%"></i><b>${(Math.round(x.h * 10) / 10).toString().replace('.', ',')} h</b></li>`).join('')}</ul></section>` : ''}
       <section class="card"><div class="card-head"><h2>Kapitänslog</h2></div>
         ${state.log.length ? `<ul class="log">${state.log.slice(0, 40).map(l => `<li><time>${new Date(l.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time>${esc(l.text)}</li>`).join('')}</ul>` : '<p class="muted small">Noch keine Einträge.</p>'}
@@ -621,6 +643,50 @@
     let d = isoDay(); if (!days.has(d)) d = addDays(d, -1);
     let n = 0; while (days.has(d)) { n++; d = addDays(d, -1); }
     return n;
+  }
+
+  // ---------- Tutorial mit Meister Pinn ----------
+  /* Jeder Schritt: Ansicht (view), hervorgehobenes Element (hl, CSS-Selektor) und Text. {rank} wird ersetzt. */
+  const TUT = [
+    { view: 'bruecke', text: 'Willkommen, {rank}! Ich bin Meister Pinn, Ausbilder dieser Station. In einer Minute zeige ich dir, wie hier alles läuft.' },
+    { view: 'missionen', hl: '#nav [data-view="missionen"]', text: 'Unter <b>Missionen</b> liegt alles, was zu tun ist. Oben deine Fächer fürs Studium, darunter der Alltag.' },
+    { view: 'missionen', hl: '.sec-head [data-action="new-module"]', text: 'Mit <b>＋ Fach</b> legst du ein Fach an, zum Beispiel „Mechanik 2“, mit ECTS und Klausurtermin. Jedes Fach wird ein Planet in der Galaxie.' },
+    { view: 'missionen', hl: '.group', text: 'In jeder Karte trägst du <b>Missionen</b> ein: Übungsblätter, Abgaben, Lernthemen. Über „mit Details“ gibst du Typ, Datum und <b>Teilziele</b> an.' },
+    { view: 'missionen', hl: '.group', text: 'Erledigt? Tipp auf die <b>Raute</b> links. Dafür gibt es Credits und Durastahl. Große Missionen bringen mehr, pünktliche Abgaben sogar einen Kyberkristall.' },
+    { view: 'bruecke', hl: '.jump-card', text: 'Auf der Brücke startest du einen <b>Hyperraumsprung</b>, einen Fokus-Timer. Wer durchhält, bekommt Tibanna-Gas, den Treibstoff deiner Flotte.' },
+    { view: 'bruecke', hl: '.radar-card', text: 'Das <b>Deadline-Radar</b> zeigt, was als Nächstes brennt: Abgaben und Klausuren, rot wird es ab zwei Tagen.' },
+    { view: 'galaxie', hl: '.map-card', text: 'In der <b>Galaxie</b> sind deine Fächer Planeten. Der Ring zeigt, wie gut du vorbereitet bist. Im Fach erstellt dir der <b>Angriffsplan</b> einen Lernplan bis zur Klausur.' },
+    { view: 'werft', hl: '#nav [data-view="werft"]', text: 'In der <b>Werft</b> baust du aus Ressourcen Bauteile und daraus Schiffe. Mit deiner Flotte eroberst du freie Planeten. Die großen Schiffe gibt es erst nach bestandenen Klausuren.' },
+    { view: 'logbuch', hl: '#nav [data-view="logbuch"]', text: 'Im <b>Logbuch</b> stehen deine Statistiken. Speichere dort ab und zu ein <b>Backup</b>, denn deine Daten liegen nur auf diesem Gerät.' },
+    { view: 'missionen', text: 'Das war die Ausbildung. Leg jetzt dein erstes Fach an. Viel Erfolg, {rank}!', last: true },
+  ];
+  function startTutorial() { closeSheet(); ui.tut = 0; showTut(); }
+  function showTut() {
+    const st = TUT[ui.tut]; if (!st) return endTutorial();
+    ui.view = st.view; render();
+    document.querySelectorAll('.tut-hl').forEach(e => e.classList.remove('tut-hl'));
+    const target = st.hl && document.querySelector(st.hl);
+    if (target) { target.classList.add('tut-hl'); target.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); }
+    else scrollTo(0, 0);
+    const el = $('#tut');
+    el.innerHTML = `<div class="tut-box">
+      <div class="tut-pinn">${G.mentor(84, true)}</div>
+      <div class="tut-bubble">
+        <div class="tut-name">Meister Pinn <span>${ui.tut + 1} / ${TUT.length}</span></div>
+        <p>${st.text.replace('{rank}', esc(rankName()))}</p>
+        <div class="tut-btns">
+          ${ui.tut > 0 ? '<button class="btn ghost small" data-action="tut-prev">Zurück</button>' : '<button class="btn ghost small" data-action="tut-skip">Überspringen</button>'}
+          ${st.last ? '<button class="btn small" data-action="tut-first-module">＋ Erstes Fach anlegen</button><button class="btn ghost small" data-action="tut-skip">Fertig</button>'
+            : '<button class="btn small" data-action="tut-next">Weiter</button>'}
+        </div>
+      </div></div>`;
+    el.hidden = false;
+  }
+  function endTutorial() {
+    ui.tut = null; state.tutorialDone = true; save();
+    document.querySelectorAll('.tut-hl').forEach(e => e.classList.remove('tut-hl'));
+    const el = $('#tut'); el.hidden = true; el.innerHTML = '';
+    render();
   }
 
   // ---------- Rendern ----------
@@ -688,8 +754,8 @@
     },
     module(d) {
       const free = D.PLANETS.filter(p => p.id === d.planet || (!state.modules.some(m => m.planet === p.id) && !state.conquered.includes(p.id)));
-      return `<h2>${d._new ? 'Neues Modul' : 'Modul bearbeiten'}</h2>
-        <label class="field"><span>Modulname</span><input class="inp" data-f="name" value="${esc(d.name)}" placeholder="z. B. Technische Mechanik 2"></label>
+      return `<h2>${d._new ? 'Neues Fach' : 'Fach bearbeiten'}</h2>
+        <label class="field"><span>Name des Fachs</span><input class="inp" data-f="name" value="${esc(d.name)}" placeholder="z. B. Technische Mechanik 2"></label>
         <div class="row gap wrap">
           <label class="field grow"><span>ECTS</span><input class="inp" type="number" min="0" max="30" data-f="ects" value="${d.ects ?? 5}"></label>
           <label class="field grow"><span>Klausurtermin</span><input class="inp" type="date" data-f="exam" value="${d.exam || ''}"></label>
@@ -724,7 +790,7 @@
         ${owned ? `<p>${p.name} ist ${F().win}. Stationiere ein Schiff in der Werft, um den Tribut zu verdoppeln.</p>` : `
         <div class="req"><div class="${pow >= p.power ? 'ok' : 'no'}">Flottenstärke ${pow} / ${p.power}</div><div class="${canPay(p.cost) ? 'ok' : 'no'}">Sprungtreibstoff ${fmtRes(p.cost)}</div></div>
         <button class="btn big" data-action="conquer" data-id="${id}" ${pow >= p.power && canPay(p.cost) ? '' : 'disabled'}>Flotte entsenden</button>
-        <p class="small muted">Alternativ kannst du ein Studienmodul auf diesen Planeten legen (Galaxie → ＋ Modul).</p>`}`;
+        <p class="small muted">Alternativ kannst du ein Fach auf diesen Planeten legen (Galaxie → ＋ Fach).</p>`}`;
     },
     plan(d) {
       const m = moduleById(d.mid);
@@ -748,6 +814,7 @@
         <div class="field"><span>Nebenmissionen (Sektoren)</span>
           <ul class="sectors">${state.sectors.map(s => `<li><i class="dot" style="background:${s.color}"></i><input class="inp" data-sector="${s.id}" value="${esc(s.name)}"><button class="x" data-action="sector-del" data-id="${s.id}" aria-label="Löschen">✕</button></li>`).join('')}</ul>
           <form class="row gap" data-submit="sector-add"><input class="inp grow" name="n" placeholder="Neuer Sektor …"><button class="btn small">＋</button></form></div>
+        <div class="field"><span>Hilfe</span><div><button class="btn ghost" data-action="tut-restart">Tutorial mit Meister Pinn ansehen</button></div></div>
         <div class="field"><span>Daten</span><div class="row gap wrap">
           <button class="btn ghost" data-action="export">⇩ Backup speichern</button><button class="btn ghost" data-action="import">⇧ Backup laden</button>
           <button class="btn ghost danger" data-action="reset">Alles zurücksetzen</button></div>
@@ -826,13 +893,13 @@
 
   // ---------- Ereignisse ----------
   const ACTIONS = {
-    nav(el) { ui.view = el.dataset.view; closeSheet(); render(); scrollTo(0, 0); },
+    nav(el) { if (ui.tut != null) endTutorial(); ui.view = el.dataset.view; closeSheet(); render(); scrollTo(0, 0); },
     'pick-faction'(el) {
       state.faction = el.dataset.id; state.callsign = ($('#callsign')?.value || '').trim();
       if (!state.fleet.length) state.fleet.push({ id: 'f' + uid(), ship: state.faction + ':jaeger', builtAt: Date.now(), station: null });
       logEntry(`Dienstantritt bei: ${F().name}. Erstes Schiff: ${D.shipName(state.faction + ':jaeger')}.`);
-      state.msg = { from: pick(F().senders), text: `Willkommen, ${rankName()}. Ihr erstes Schiff steht im Hangar. Legen Sie Ihre Module in der Galaxie an – jedes wird ein Planet.`, at: Date.now() };
-      save(); render();
+      state.msg = { from: pick(F().senders), text: `Willkommen, ${rankName()}. Ihr erstes Schiff steht im Hangar. Legen Sie unter „Missionen“ Ihre Fächer an – jedes wird ein Planet.`, at: Date.now() };
+      save(); render(); startTutorial();
     },
     'set-faction'(el) { state.faction = el.dataset.id; save(); render(); },
     toggle(el, ev) { toggleTask(el.dataset.id, ev); },
@@ -842,7 +909,7 @@
     'set-focus-min'(el) { state.settings.focusMin = +el.dataset.min; save(); render(); },
     'start-focus'() { startFocus(state.settings.focusMin, $('#jump-mod')?.value); },
     'abort-focus'() { abortFocus(); },
-    'new-task'() { const t = newTask({ _new: true }); if (ui.filter.startsWith('m:')) t.moduleId = ui.filter.slice(2); else if (ui.filter.startsWith('s:')) t.sectorId = ui.filter.slice(2); openSheet('task', t); },
+    'new-task'(el) { const t = newTask({ _new: true }), g = el.dataset.target || ''; if (g.startsWith('m:')) t.moduleId = g.slice(2); else if (g.startsWith('s:')) t.sectorId = g.slice(2); openSheet('task', t); },
     'edit-task'(el) { const t = state.tasks.find(x => x.id === el.dataset.id); if (t) openSheet('task', clone(t)); },
     draft(el) {
       const d = ui.sheet.arg; readDraftFields(d);
@@ -869,7 +936,7 @@
     'edit-module'(el) { const m = moduleById(el.dataset.id); if (m) openSheet('module', clone(m)); },
     'module-save'() {
       const d = ui.sheet.arg; readDraftFields(d);
-      d.name = d.name.trim(); if (!d.name) return toast('Bitte einen Modulnamen eingeben.');
+      d.name = d.name.trim(); if (!d.name) return toast('Bitte einen Namen für das Fach eingeben.');
       const isNew = d._new; delete d._new;
       const old = moduleById(d.id), examChanged = !old || old.exam !== d.exam;
       if (isNew) state.modules.push(d); else Object.assign(old, d);
@@ -879,7 +946,7 @@
     },
     'module-del'() {
       const d = ui.sheet.arg, n = moduleTasks(d.id).length;
-      if (!confirm(`Modul „${d.name}“ löschen?${n ? ` Seine ${n} Missionen werden mitgelöscht.` : ''}`)) return;
+      if (!confirm(`Fach „${d.name}“ löschen?${n ? ` Seine ${n} Missionen werden mitgelöscht.` : ''}`)) return;
       state.modules = state.modules.filter(m => m.id !== d.id);
       state.tasks = state.tasks.filter(t => t.moduleId !== d.id);
       state.fleet.forEach(s => { if (s.station === d.planet) s.station = null; });
@@ -915,10 +982,15 @@
     import() { $('#file-in').click(); },
     reset() {
       if (!confirm('Wirklich ALLES löschen? Das lässt sich nicht rückgängig machen. Vorher ein Backup speichern!')) return;
-      if (!confirm('Letzte Warnung: Alle Missionen, Module und Schiffe werden gelöscht.')) return;
+      if (!confirm('Letzte Warnung: Alle Missionen, Fächer und Schiffe werden gelöscht.')) return;
       state = defaultState(); closeSheet(); save(); render();
     },
     'close-sheet'() { closeSheet(); render(); },
+    'tut-next'() { ui.tut++; showTut(); },
+    'tut-prev'() { ui.tut = Math.max(0, ui.tut - 1); showTut(); },
+    'tut-skip'() { endTutorial(); },
+    'tut-first-module'() { endTutorial(); ui.view = 'missionen'; render(); ACTIONS['new-module'](); },
+    'tut-restart'() { startTutorial(); },
   };
 
   document.addEventListener('click', ev => {
@@ -937,11 +1009,12 @@
       const title = f.elements.title.value.trim(); if (!title) return;
       let target = f.elements.target ? f.elements.target.value : '';
       if (f.dataset.mid) target = 'm:' + f.dataset.mid;
+      if (f.dataset.target) target = f.dataset.target;
       if (!target) target = state.modules.find(m => !m.passed) ? 'm:' + state.modules.find(m => !m.passed).id : 's:' + state.sectors[0].id;
       const t = newTask({ title, moduleId: target.startsWith('m:') ? target.slice(2) : null, sectorId: target.startsWith('s:') ? target.slice(2) : null });
       if (f.dataset.where === 'bruecke') t.due = isoDay();
       state.tasks.push(t); save(); render();
-      const inp = f.dataset.where === 'module' ? document.querySelector('#sheet-body .quick input') : document.querySelector(`.quick[data-where="${f.dataset.where}"] input`);
+      const inp = f.dataset.where === 'module' ? document.querySelector('#sheet-body .quick input') : f.dataset.target ? document.querySelector(`.quick[data-target="${f.dataset.target}"] input`) : document.querySelector(`.quick[data-where="${f.dataset.where}"] input`);
       inp?.focus();
       toast('Mission angelegt.');
     } else if (kind === 'sub-add') {
@@ -989,6 +1062,7 @@
 
   // ---------- Start ----------
   collectTribute(); save(); render();
+  if (state.faction && !state.tutorialDone && !state.focus) startTutorial();
   if (state.focus) { if (Date.now() >= state.focus.end) finishFocus(); else openJump(); }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 

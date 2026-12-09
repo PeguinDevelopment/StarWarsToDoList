@@ -546,7 +546,7 @@
       }
     }
     if (fl !== 'studium') {
-      html += `<div class="sec-head"><h2>Alltag · Nebenmissionen</h2><button class="btn small ghost" data-action="open-settings">Sektoren ändern</button></div>`;
+      html += `<div class="sec-head sec-alltag"><h2>Alltag · Nebenmissionen</h2><button class="btn small ghost" data-action="open-settings">Sektoren ändern</button></div>`;
       for (const s of state.sectors) {
         const list = open.filter(t => !t.moduleId && t.sectorId === s.id);
         html += groupCard({ kind: 's', id: s.id, title: s.name, color: s.color, list, sub: `${list.length} offen` });
@@ -635,7 +635,19 @@
           <button class="btn ghost" data-action="open-settings">⚙ Einstellungen</button>
           <button class="btn ghost" data-action="export">⇩ Backup speichern</button>
           <button class="btn ghost" data-action="import">⇧ Backup laden</button>
-        </div></section>`;
+        </div></section>
+      ${ui.debug ? `<section class="card debug-card"><div class="card-head"><h2>🛠 Debug</h2></div>
+        <div class="row gap wrap">
+          <button class="btn ghost" data-action="tut-restart">Tutorial jetzt zeigen</button>
+          <button class="btn ghost" data-action="tut-reset">Tutorial beim nächsten Start wieder zeigen</button>
+        </div>
+        <p class="small muted">Nur zum Testen. Vor dem Löschen wird automatisch ein Backup gespeichert.</p>
+        ${ui.debugBackedUp
+          ? `<p><b>✓ Backup gespeichert.</b> Jetzt wirklich alles löschen? Missionen, Fächer, Schiffe, Ressourcen und Einstellungen sind dann weg, und die App startet wie beim ersten Mal.</p>
+             <div class="row gap wrap"><button class="btn danger" data-action="debug-wipe">Ja, jetzt alles löschen</button><button class="btn ghost" data-action="debug-cancel">Abbrechen</button></div>`
+          : '<button class="btn ghost danger" data-action="debug-backup">Daten löschen (mit Backup)</button>'}
+      </section>` : ''}
+      <p class="footer-note" data-action="secret-tap">Holonet Command · gebaut von Penguin Development</p>`;
   }
   function kw(iso) { const d = dt(iso); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7)); const j = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - j) / 864e5 - 3 + ((j.getDay() + 6) % 7)) / 7); }
   function streak() {
@@ -645,20 +657,18 @@
     return n;
   }
 
-  // ---------- Tutorial mit Meister Pinn ----------
+  // ---------- Tutorial mit Meister Pinnwin ----------
   /* Jeder Schritt: Ansicht (view), hervorgehobenes Element (hl, CSS-Selektor) und Text. {rank} wird ersetzt. */
+  const MENTOR = 'Meister Pinnwin';
   const TUT = [
-    { view: 'bruecke', text: 'Willkommen, {rank}! Ich bin Meister Pinn, Ausbilder dieser Station. In einer Minute zeige ich dir, wie hier alles läuft.' },
-    { view: 'missionen', hl: '#nav [data-view="missionen"]', text: 'Unter <b>Missionen</b> liegt alles, was zu tun ist. Oben deine Fächer fürs Studium, darunter der Alltag.' },
-    { view: 'missionen', hl: '.sec-head [data-action="new-module"]', text: 'Mit <b>＋ Fach</b> legst du ein Fach an, zum Beispiel „Mechanik 2“, mit ECTS und Klausurtermin. Jedes Fach wird ein Planet in der Galaxie.' },
-    { view: 'missionen', hl: '.group', text: 'In jeder Karte trägst du <b>Missionen</b> ein: Übungsblätter, Abgaben, Lernthemen. Über „mit Details“ gibst du Typ, Datum und <b>Teilziele</b> an.' },
-    { view: 'missionen', hl: '.group', text: 'Erledigt? Tipp auf die <b>Raute</b> links. Dafür gibt es Credits und Durastahl. Große Missionen bringen mehr, pünktliche Abgaben sogar einen Kyberkristall.' },
-    { view: 'bruecke', hl: '.jump-card', text: 'Auf der Brücke startest du einen <b>Hyperraumsprung</b>, einen Fokus-Timer. Wer durchhält, bekommt Tibanna-Gas, den Treibstoff deiner Flotte.' },
-    { view: 'bruecke', hl: '.radar-card', text: 'Das <b>Deadline-Radar</b> zeigt, was als Nächstes brennt: Abgaben und Klausuren, rot wird es ab zwei Tagen.' },
-    { view: 'galaxie', hl: '.map-card', text: 'In der <b>Galaxie</b> sind deine Fächer Planeten. Der Ring zeigt, wie gut du vorbereitet bist. Im Fach erstellt dir der <b>Angriffsplan</b> einen Lernplan bis zur Klausur.' },
-    { view: 'werft', hl: '#nav [data-view="werft"]', text: 'In der <b>Werft</b> baust du aus Ressourcen Bauteile und daraus Schiffe. Mit deiner Flotte eroberst du freie Planeten. Die großen Schiffe gibt es erst nach bestandenen Klausuren.' },
-    { view: 'logbuch', hl: '#nav [data-view="logbuch"]', text: 'Im <b>Logbuch</b> stehen deine Statistiken. Speichere dort ab und zu ein <b>Backup</b>, denn deine Daten liegen nur auf diesem Gerät.' },
-    { view: 'missionen', text: 'Das war die Ausbildung. Leg jetzt dein erstes Fach an. Viel Erfolg, {rank}!', last: true },
+    { view: 'bruecke', text: 'Hallo, {rank}! <b>Dein Semester ist eine Galaxie.</b> Jedes Fach ist ein Planet, den du einnehmen willst.' },
+    { view: 'missionen', hl: '.sec-head [data-action="new-module"]', text: 'Zuerst die Karte: <b>Leg alle Fächer mit Klausurtermin an.</b>' },
+    { view: 'missionen', hl: '.group', text: 'Planeten fallen Stück für Stück. <b>Jede Aufgabe ist eine Mission.</b> Kleine Missionen heißt öfter siegen.' },
+    { view: 'galaxie', hl: '.map-card', text: 'Erst die <b>Klausur</b> sichert den Planeten. Der Angriffsplan rechnet rückwärts vom Termin.' },
+    { view: 'bruecke', hl: '.jump-card', text: '<b>Fokus-Zeit</b> erzeugt Treibstoff für deine Flotte.' },
+    { view: 'werft', hl: '#nav [data-view="werft"]', text: 'Erledigtes wird Material für Schiffe. <b>Große Schiffe gibt es nur für bestandene Klausuren.</b>' },
+    { view: 'missionen', hl: '.sec-alltag', text: 'Alltag zählt auch, bringt aber weniger. <b>Gewonnen wird im Studium.</b>' },
+    { view: 'missionen', text: 'Los geht’s: Leg dein erstes Fach an. Und ab und zu ein Backup im Logbuch speichern.', last: true },
   ];
   function startTutorial() { closeSheet(); ui.tut = 0; showTut(); }
   function showTut() {
@@ -670,9 +680,9 @@
     else scrollTo(0, 0);
     const el = $('#tut');
     el.innerHTML = `<div class="tut-box">
-      <div class="tut-pinn">${G.mentor(84, true)}</div>
+      <div class="tut-pinn">${G.mentor(104, true)}</div>
       <div class="tut-bubble">
-        <div class="tut-name">Meister Pinn <span>${ui.tut + 1} / ${TUT.length}</span></div>
+        <div class="tut-name">${MENTOR} <span>${ui.tut + 1} / ${TUT.length}</span></div>
         <p>${st.text.replace('{rank}', esc(rankName()))}</p>
         <div class="tut-btns">
           ${ui.tut > 0 ? '<button class="btn ghost small" data-action="tut-prev">Zurück</button>' : '<button class="btn ghost small" data-action="tut-skip">Überspringen</button>'}
@@ -814,7 +824,7 @@
         <div class="field"><span>Nebenmissionen (Sektoren)</span>
           <ul class="sectors">${state.sectors.map(s => `<li><i class="dot" style="background:${s.color}"></i><input class="inp" data-sector="${s.id}" value="${esc(s.name)}"><button class="x" data-action="sector-del" data-id="${s.id}" aria-label="Löschen">✕</button></li>`).join('')}</ul>
           <form class="row gap" data-submit="sector-add"><input class="inp grow" name="n" placeholder="Neuer Sektor …"><button class="btn small">＋</button></form></div>
-        <div class="field"><span>Hilfe</span><div><button class="btn ghost" data-action="tut-restart">Tutorial mit Meister Pinn ansehen</button></div></div>
+        <div class="field"><span>Hilfe</span><div><button class="btn ghost" data-action="tut-restart">Tutorial mit Meister Pinnwin ansehen</button></div></div>
         <div class="field"><span>Daten</span><div class="row gap wrap">
           <button class="btn ghost" data-action="export">⇩ Backup speichern</button><button class="btn ghost" data-action="import">⇧ Backup laden</button>
           <button class="btn ghost danger" data-action="reset">Alles zurücksetzen</button></div>
@@ -877,10 +887,10 @@
   }
 
   // ---------- Backup ----------
-  function exportData() {
+  function exportData(prefix = 'holonet-backup') {
     const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `holonet-backup-${isoDay()}.json`; document.body.appendChild(a); a.click();
+    a.download = `${prefix}-${isoDay()}.json`; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     toast('Backup gespeichert.');
   }
@@ -991,6 +1001,20 @@
     'tut-skip'() { endTutorial(); },
     'tut-first-module'() { endTutorial(); ui.view = 'missionen'; render(); ACTIONS['new-module'](); },
     'tut-restart'() { startTutorial(); },
+    'tut-reset'() { state.tutorialDone = false; save(); toast('Das Tutorial erscheint beim nächsten Start wieder.'); },
+    // Versteckt: 5× schnell auf die Fußzeile im Logbuch tippen
+    'secret-tap'() {
+      const now = Date.now();
+      ui.taps = (ui.taps || []).filter(t => now - t < 3000).concat(now);
+      if (ui.taps.length >= 5 && !ui.debug) { ui.debug = true; ui.taps = []; render(); toast('Debug-Bereich freigeschaltet 🛠'); }
+    },
+    'debug-backup'() { exportData('holonet-backup-vor-loeschen'); ui.debugBackedUp = true; render(); },
+    'debug-cancel'() { ui.debugBackedUp = false; render(); },
+    'debug-wipe'() {
+      if (!ui.debugBackedUp) return;
+      try { localStorage.removeItem(KEY); } catch (e) { /* egal */ }
+      location.reload();
+    },
   };
 
   document.addEventListener('click', ev => {

@@ -1,5 +1,5 @@
 // Offline-Cache. Bei Änderungen an der App die Versionsnummer erhöhen, damit Handys die neue Version laden.
-const VERSION = 'holonet-v2';
+const VERSION = 'holonet-v3';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'graphics.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

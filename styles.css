@@ -330,14 +330,18 @@ textarea.inp { resize: vertical; }
 .group .quick { flex-wrap: nowrap !important; }
 .group .quick input { flex: 1 1 auto !important; }
 
-/* Tutorial mit Meister Pinn */
+/* Tutorial mit Meister Pinnwin */
 #tut { position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom)); z-index: 95; display: flex; justify-content: center; padding: 0 10px; pointer-events: none; }
 #tut[hidden] { display: none; }
 .tut-box { pointer-events: auto; width: min(600px, 100%); display: flex; align-items: flex-end; gap: 4px; animation: up2 .25s ease-out; }
 .tut-pinn { flex: none; margin-bottom: -6px; filter: drop-shadow(0 0 12px var(--glow)); }
-.tut-pinn .staff { filter: drop-shadow(0 0 6px var(--accent)); }
-.mentor.talk .beak { animation: beak .5s ease-in-out 3; transform-origin: 60px 60px; }
-@keyframes beak { 50% { transform: scaleY(.6); } }
+.mentor.talk .mouth { animation: talk .28s ease-in-out 6 alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes talk { to { transform: scaleY(.3); } }
+.mentor .eyes { animation: blink 4.5s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.mentor .blade { filter: drop-shadow(0 0 4px var(--accent)); animation: hum 2.4s ease-in-out infinite; }
+@keyframes hum { 50% { opacity: .82; } }
+.mentor .clasp { filter: drop-shadow(0 0 3px var(--accent)); }
 .tut-bubble { flex: 1; background: #0b111d; border: 1px solid var(--accent); border-radius: 12px 12px 12px 2px; padding: 12px 14px; box-shadow: 0 0 30px var(--glow); }
 .tut-bubble p { margin: 4px 0 10px; font-size: 14.5px; }
 .tut-name { font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); display: flex; justify-content: space-between; }
@@ -346,3 +350,9 @@ textarea.inp { resize: vertical; }
 .tut-hl { position: relative; z-index: 61; box-shadow: 0 0 0 3px var(--accent), 0 0 0 100vmax rgba(0, 0, 0, .6) !important; border-radius: 10px; }
 #nav:has(.tut-hl) { z-index: 61; }
 @keyframes up2 { from { transform: translateY(20px); opacity: 0; } }
+
+/* Versteckter Debug-Bereich (5× auf die Fußzeile im Logbuch tippen) */
+.footer-note { text-align: center; color: var(--muted); font: 11px var(--mono); letter-spacing: .08em; padding: 14px 0 4px; user-select: none; cursor: default; opacity: .7; }
+.debug-card { border-style: dashed; border-color: var(--amber); }
+.debug-card p { margin: 8px 0; }
+.btn.danger:not(.ghost) { background: color-mix(in srgb, var(--red) 25%, transparent); border-color: var(--red); }

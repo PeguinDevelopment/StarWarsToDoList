@@ -59,33 +59,28 @@
     </svg>`;
   }
 
-  // Meister Pinn: eigener Mentor fürs Tutorial – kleiner Pinguin in brauner Kutte mit Kapuze und Leuchtstab
+  /* Meister Pinnwin – eigener Mentor fürs Tutorial: runder Pinguin in brauner Kapuzenrobe mit Leuchtschwert.
+     Schwert und Gürtelschnalle leuchten in der Fraktionsfarbe (--accent). */
   function mentor(size = 96, talking = false) {
-    return `<svg class="mentor ${talking ? 'talk' : ''}" viewBox="0 0 120 140" width="${size}" height="${size * 140 / 120}" aria-hidden="true">
-      <ellipse cx="60" cy="134" rx="36" ry="5" fill="#000" opacity=".35"/>
-      <!-- Leuchtstab -->
-      <rect x="98" y="34" width="5" height="62" rx="2.5" fill="var(--accent)" class="staff"/>
-      <rect x="97" y="92" width="7" height="30" rx="2" fill="#6b5a44"/>
-      <!-- Kutte -->
-      <path d="M22 70 Q20 118 30 128 H90 Q100 118 98 70 Q60 58 22 70 Z" fill="#7a5c3e" stroke="#4e3a26" stroke-width="2"/>
-      <path d="M60 66 V128" stroke="#4e3a26" stroke-width="2" opacity=".6"/>
-      <rect x="30" y="96" width="60" height="7" rx="3" fill="#4e3a26"/>
-      <!-- Körper & Bauch -->
-      <ellipse cx="60" cy="64" rx="30" ry="34" fill="#1d2533"/>
-      <ellipse cx="60" cy="72" rx="19" ry="24" fill="#f4f1ea"/>
-      <!-- Kapuze -->
-      <path d="M24 60 Q22 14 60 12 Q98 14 96 60 Q92 40 60 36 Q28 40 24 60 Z" fill="#8a6a48" stroke="#4e3a26" stroke-width="2"/>
-      <!-- Gesicht -->
-      <ellipse cx="49" cy="52" rx="7" ry="6" fill="#fff"/><ellipse cx="71" cy="52" rx="7" ry="6" fill="#fff"/>
-      <circle cx="50" cy="53" r="3.2" fill="#111"/><circle cx="72" cy="53" r="3.2" fill="#111"/>
-      <circle cx="51" cy="52" r="1" fill="#fff"/><circle cx="73" cy="52" r="1" fill="#fff"/>
-      <path d="M42 47 Q49 44 56 47 M64 47 Q71 44 78 47" stroke="#1d2533" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <path d="M53 60 L67 60 L60 ${talking ? 70 : 67} Z" fill="#f2a33a" class="beak"/>
-      <ellipse cx="42" cy="62" rx="4" ry="2.4" fill="#f7a8a8" opacity=".55"/><ellipse cx="78" cy="62" rx="4" ry="2.4" fill="#f7a8a8" opacity=".55"/>
-      <!-- Flügel hält den Stab -->
-      <path d="M88 70 Q102 76 100 92" stroke="#1d2533" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <!-- Füße -->
-      <ellipse cx="48" cy="129" rx="9" ry="4" fill="#f2a33a"/><ellipse cx="72" cy="129" rx="9" ry="4" fill="#f2a33a"/>
+    return `<svg class="mentor ${talking ? 'talk' : ''}" viewBox="0 0 140 140" width="${size}" height="${size}" aria-hidden="true">
+      <ellipse cx="68" cy="134" rx="38" ry="4" fill="#000" opacity=".35"/>
+      <g transform="rotate(18 112 84)">
+        <g class="blade"><rect x="109" y="18" width="6" height="58" rx="3" fill="#fff"/><rect x="107.5" y="18" width="9" height="58" rx="4.5" fill="var(--accent)" opacity=".55"/></g>
+        <rect x="107" y="76" width="10" height="18" rx="2" fill="#8d97a6"/><rect x="107" y="80" width="10" height="3" fill="#3b4250"/><rect x="107" y="86" width="10" height="3" fill="#3b4250"/>
+      </g>
+      <path d="M34 72 Q26 126 40 130 H96 Q110 126 102 72 Q68 60 34 72Z" fill="#b08a5c" stroke="#7d6040" stroke-width="2"/>
+      <path d="M56 130 L68 74 L80 130Z" fill="#e9dcc0"/>
+      <rect x="40" y="100" width="56" height="7" rx="3" fill="#6b4f33"/><rect x="64" y="99" width="8" height="9" rx="2" fill="var(--accent)" class="clasp"/>
+      <path d="M34 80 Q20 96 30 108 Q38 112 44 104 Q42 94 46 86Z" fill="#b08a5c" stroke="#7d6040" stroke-width="2"/>
+      <path d="M100 80 Q114 88 112 98 Q106 104 98 100 Q96 92 92 86Z" fill="#b08a5c" stroke="#7d6040" stroke-width="2"/>
+      <path d="M30 56 Q26 10 68 8 Q110 10 106 56 Q104 76 68 78 Q32 76 30 56Z" fill="#b08a5c" stroke="#7d6040" stroke-width="2"/>
+      <ellipse cx="68" cy="50" rx="30" ry="28" fill="#1d2533"/>
+      <path d="M44 54 Q42 32 68 32 Q94 32 92 54 Q90 72 68 74 Q46 72 44 54Z" fill="#f7f3ea"/>
+      <g class="eyes"><ellipse cx="58" cy="52" rx="5" ry="6" fill="#152030"/><ellipse cx="78" cy="52" rx="5" ry="6" fill="#152030"/>
+      <circle cx="59.5" cy="50" r="1.8" fill="#fff"/><circle cx="79.5" cy="50" r="1.8" fill="#fff"/></g>
+      ${talking ? '<path class="mouth" d="M62 59 Q68 55 74 59 Q68 68 62 59Z" fill="#f2a33a"/>' : '<path d="M62 60 Q68 56 74 60 Q68 66 62 60Z" fill="#f2a33a"/>'}
+      <ellipse cx="50" cy="62" rx="4.5" ry="2.6" fill="#ff9fb0" opacity=".6"/><ellipse cx="86" cy="62" rx="4.5" ry="2.6" fill="#ff9fb0" opacity=".6"/>
+      <ellipse cx="54" cy="131" rx="11" ry="4.5" fill="#f2a33a"/><ellipse cx="84" cy="131" rx="11" ry="4.5" fill="#f2a33a"/>
     </svg>`;
   }
 

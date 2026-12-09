@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Holonet Command</title>
+  <meta name="description" content="Studien-Kommandozentrale: Missionen erledigen, Schiffe bauen, Planeten einnehmen.">
+  <meta name="theme-color" content="#0c1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Holonet">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="top"></header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+
+  <nav id="nav" aria-label="Hauptmenü" hidden>
+    <button data-action="nav" data-view="bruecke"><span class="ni">◈</span><span>Brücke</span></button>
+    <button data-action="nav" data-view="galaxie"><span class="ni">✺</span><span>Galaxie</span></button>
+    <button data-action="nav" data-view="missionen"><span class="ni">☰</span><span>Missionen</span></button>
+    <button data-action="nav" data-view="werft"><span class="ni">⚙</span><span>Werft</span></button>
+    <button data-action="nav" data-view="logbuch"><span class="ni">▤</span><span>Logbuch</span></button>
+  </nav>
+
+  <div id="sheet-layer" hidden>
+    <div class="scrim" data-action="close-sheet"></div>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <button class="sheet-close" data-action="close-sheet" aria-label="Schließen">✕</button>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="jump" hidden role="dialog" aria-modal="true" aria-label="Hyperraumsprung"></div>
+  <div id="holo" role="status" aria-live="polite"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="fx" aria-hidden="true"></div>
+  <input type="file" id="file-in" accept=".json,application/json" hidden>
+
+  <script src="data.js"></script>
+  <script src="graphics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

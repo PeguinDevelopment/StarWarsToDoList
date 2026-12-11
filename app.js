@@ -317,7 +317,7 @@
   function startFocus(min, moduleId, opts = {}) {
     min = +min || 25;
     if (!(ui.debug && min === DEBUG_MIN)) min = Math.max(5, Math.min(180, Math.round(min)));
-    state.focus = { start: Date.now(), end: Date.now() + min * 60e3, min, moduleId: moduleId || null, planet: opts.planet || null, shipId: opts.shipId || null };
+    state.focus = { start: Date.now(), end: Date.now() + min * 60e3, min, moduleId: moduleId || null, planet: opts.planet || null, shipId: opts.shipId || null, task: opts.task || null };
     state.settings.focusMin = min;
     save(); openJump();
   }
@@ -329,6 +329,7 @@
       <div class="jump-ui">
         <div class="jump-label">HYPERRAUMSPRUNG${(f.planet || m) ? ' · Ziel: ' + esc(planetById(f.planet || m.planet)?.name || '') : ''}</div>
         <div class="jump-sub">${m ? esc(m.name) : 'Freier Flug'}${state.fleet.find(x => x.id === f.shipId) ? ' · ' + esc(D.shipName(state.fleet.find(x => x.id === f.shipId).ship)) : ''}</div>
+        ${f.task ? `<div class="jump-task">${esc(f.task)}</div>` : ''}
         <div id="jump-time" class="jump-time">--:--</div>
         <div class="jump-bar"><i id="jump-prog"></i></div>
         <button class="btn ghost" data-action="abort-focus">Sprung abbrechen</button>
@@ -916,6 +917,7 @@
         <p class="small muted">Belohnung: ${fmtRes(d.moduleId ? D.REWARD.study(d.size) : D.REWARD.side(d.size))}${d.kind === 'abgabe' ? ' + ' + fmtRes(D.REWARD.abgabeOnTime) + ' wenn pünktlich' : ''}</p>
         <div class="row gap sheet-actions">
           <button class="btn" data-action="task-save">Speichern</button>
+          ${d.done ? '' : '<button class="btn ghost" data-action="task-jump">✷ Sprung dafür starten</button>'}
           <button class="btn ghost" data-action="tpl-save">📋 ${tplOf(d) ? 'Vorlage aktualisieren' : 'Als Vorlage speichern'}</button>
           ${d._new ? '' : `<button class="btn ghost danger" data-action="task-del">Löschen</button>`}
         </div>`;
@@ -961,6 +963,13 @@
         <button class="btn big" data-action="conquer" data-id="${id}" ${pow >= p.power && canPay(p.cost) ? '' : 'disabled'}>Flotte entsenden</button>
         <p class="small muted">Alternativ kannst du ein Fach auf diesen Planeten legen (Galaxie → ＋ Fach).</p>`}
         ${jumpHere(id)}`;
+    },
+    jumpPick(id) {
+      const t = state.tasks.find(x => x.id === id); if (!t) return '';
+      const m = moduleById(t.moduleId), p = m && !m.passed ? planetById(m.planet) : null;
+      return `<div class="eyebrow">✷ Hyperraumsprung</div><h2>${esc(t.title)}</h2>
+        <div class="small muted">${esc(targetName(t))}${p ? ' · Ziel ' + esc(p.name) : ''}</div>
+        ${jumpHere(p?.id || null, { bare: true, mid: m && !m.passed ? m.id : null, taskId: t.id })}`;
     },
     pickToday() {
       const open = sortTasks(state.tasks.filter(t => !t.done && !isWaiting(t)));
@@ -1046,17 +1055,26 @@
   function jumpShipFor(pid) {
     return state.fleet.find(x => x.id === ui.jumpShip) || state.fleet.find(x => x.station === pid) || state.fleet[0] || null;
   }
-  function jumpHere(pid) {
+  function jumpHere(pid, o = {}) {
     const p = planetById(pid), sel = jumpShipFor(pid);
-    return `<section class="jump-here">
-      <div class="eyebrow">✷ Hyperraumsprung nach ${esc(p.name)}</div>
-      <p class="small muted">Fokuszeit am Stück. Dein Schiff fliegt mit und kommt am Ende hier an.</p>
+    return `<section class="jump-here ${o.bare ? 'bare' : ''}">
+      ${o.bare ? '' : `<div class="eyebrow">✷ Hyperraumsprung nach ${esc(p.name)}</div>`}
+      <p class="small muted">${p ? `Fokuszeit am Stück. Dein Schiff fliegt mit und kommt am Ende bei ${esc(p.name)} an.` : 'Fokuszeit am Stück. Freier Flug, dein Schiff fliegt mit.'}</p>
       ${durSeg()}
       ${state.fleet.length ? `<div class="ship-pick">${state.fleet.map(x => `<button class="${sel?.id === x.id ? 'on' : ''}" data-action="jump-ship" data-id="${x.id}">
         ${G.ship(D.shipClass(x.ship), 34)}<small>${esc(D.shipName(x.ship))}${x.station ? `<i>${x.station === pid ? 'hier stationiert' : 'bei ' + esc(planetById(x.station)?.name || '')}</i>` : ''}</small></button>`).join('')}</div>`
         : '<p class="small muted">Noch kein Schiff. Bau eins in der Werft.</p>'}
-      <button class="btn big" data-action="jump-here" data-planet="${pid}">Springen · ${durLabel(curDur())}</button>
+      <button class="btn big" data-action="jump-here" data-planet="${pid || ''}" data-mid="${o.mid || ''}" data-task="${o.taskId || ''}">Springen · ${durLabel(curDur())}</button>
     </section>`;
+  }
+  function saveTaskDraft() {
+    const d = ui.sheet.arg; readDraftFields(d);
+    d.title = d.title.trim(); if (!d.title) { toast('Bitte einen Titel eingeben.'); return null; }
+    if (!d.moduleId && !d.sectorId) d.sectorId = state.sectors[0]?.id || null;
+    if (d.wait && d.today) d.today = false;
+    const isNew = d._new; delete d._new;
+    if (isNew) state.tasks.push(d); else { const i = state.tasks.findIndex(t => t.id === d.id); if (i >= 0) state.tasks[i] = d; }
+    save(); return d;
   }
   function readDraftFields(d) {
     document.querySelectorAll('#sheet-body [data-f]').forEach(el => {
@@ -1166,11 +1184,13 @@
     'start-focus'() { startFocus(curDur(), $('#jump-mod')?.value); },
     'jump-ship'(el) { ui.jumpShip = el.dataset.id; renderSheet(); },
     'jump-here'(el) {
-      const pid = el.dataset.planet, m = state.modules.find(x => x.planet === pid && !x.passed);
-      const ship = jumpShipFor(pid);
+      const pid = el.dataset.planet || null;
+      const m = moduleById(el.dataset.mid) || (pid && state.modules.find(x => x.planet === pid && !x.passed));
+      const ship = jumpShipFor(pid), t = state.tasks.find(x => x.id === el.dataset.task);
       closeSheet(); render();
-      startFocus(curDur(), m?.id, { planet: pid, shipId: ship?.id });
+      startFocus(curDur(), m?.id, { planet: pid, shipId: ship?.id, task: t?.title });
     },
+    'task-jump'() { const d = saveTaskDraft(); if (d) openSheet('jumpPick', d.id); },
     'abort-focus'() { abortFocus(); },
     'arrive-done'() {
       closeJump();
@@ -1198,7 +1218,7 @@
     one() { ui.oneSkip = []; openSheet('one'); },
     'one-skip'(el) { ui.oneSkip.push(el.dataset.id); if (!onePool().length) ui.oneSkip = [el.dataset.id]; renderSheet(); },
     'one-done'(el, ev) { closeSheet(); toggleTask(el.dataset.id, ev); },
-    'one-jump'(el) { const t = state.tasks.find(x => x.id === el.dataset.id); closeSheet(); startFocus(state.settings.focusMin, t?.moduleId); },
+    'one-jump'(el) { openSheet('jumpPick', el.dataset.id); },
     'tpl-pick'(el) {
       const into = !!el.dataset.into;
       if (into) readDraftFields(ui.sheet.arg);
@@ -1266,13 +1286,8 @@
     },
     'sub-del'(el) { const d = ui.sheet.arg; readDraftFields(d); d.subs.splice(+el.dataset.i, 1); renderSheet(); },
     'task-save'() {
-      const d = ui.sheet.arg; readDraftFields(d);
-      d.title = d.title.trim(); if (!d.title) return toast('Bitte einen Titel eingeben.');
-      if (!d.moduleId && !d.sectorId) d.sectorId = state.sectors[0]?.id || null;
-      if (d.wait && d.today) d.today = false;
-      const isNew = d._new; delete d._new;
-      if (isNew) state.tasks.push(d); else { const i = state.tasks.findIndex(t => t.id === d.id); if (i >= 0) state.tasks[i] = d; }
-      closeSheet(); save(); render(); toast(isNew ? 'Mission angelegt.' : 'Gespeichert.');
+      const isNew = ui.sheet.arg._new, d = saveTaskDraft(); if (!d) return;
+      closeSheet(); render(); toast(isNew ? 'Mission angelegt.' : 'Gespeichert.');
     },
     async 'task-del'() {
       const d = ui.sheet.arg; if (!(await ask(`„${d.title || 'Ohne Titel'}“ wird gelöscht.`, { title: 'Mission löschen?', ok: 'Löschen', danger: true }))) return;

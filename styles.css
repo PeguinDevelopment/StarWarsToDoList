@@ -436,3 +436,5 @@ mark { background: color-mix(in srgb, var(--accent) 45%, transparent); color: #f
 @keyframes raid-spin { to { transform: rotate(360deg); } }
 @keyframes raid-pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .galaxy .raid-ring { animation: none; } }
+.jump-here.bare { border-top: 0; margin-top: 10px; padding-top: 0; }
+.jump-task { font-weight: 600; color: var(--text); max-width: 90vw; }

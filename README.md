@@ -18,12 +18,15 @@ Die App ist eine **Progressive Web App (PWA)**: Sie läuft im Browser, lässt si
 
 ## Funktionen
 
-- **Fraktion wählen:** Rebellen, Imperium, Jedi oder Sith. Die Wahl bestimmt Farben, Ränge, Schiffsnamen und Absender der Funksprüche. Sie lässt sich jederzeit in den Einstellungen ändern.
-- **Brücke:** Rang und XP, aktueller Funkspruch, Fokus-Timer, heutige Missionen (fällig oder wichtig) und das **Deadline-Radar** mit Abgaben und wichtigen Missionen der nächsten 14 Tage sowie Klausuren der nächsten 30 Tage.
-- **Angriffsplan (Rückwärtsplanung):** Im Modul Themen eintragen und Lerntage pro Woche wählen. Die App verteilt die Themen bis zur Klausur: erst erarbeiten, bei genug Zeit wiederholen, zwei Tage vorher Probeklausur, am Vortag Gesamtwiederholung. Vor dem Übernehmen gibt es eine Vorschau.
+- **Fraktion wählen:** Rebellen, Imperium, Jedi oder Sith. Die Wahl bestimmt Farben, Ränge, Schiffsnamen und Absender der Funksprüche. Sie lässt sich jederzeit im ☰-Menü oben rechts ändern.
+- **Brücke:** Rang und XP, aktueller Funkspruch, Fokus-Timer, **☀ Für heute** (selbst ausgesucht, geplant oder fällig), „Gib mir eine Mission“, einklappbar **Wichtig** und **Demnächst geplant**, dazu das **Deadline-Radar**.
+- **Missionen:** eine Karte pro Fach und Sektor, **Suche** über Titel, Teilziele und Notizen, **⏸ Wartet auf etwas** mit Nachschau-Datum, **📋 Vorlagen** mit Teilzielen.
+- **Ankunft:** Nach einem fertigen Hyperraumsprung kommt das Schiff beim Zielplaneten an, dazu die Belohnung.
+- **Sprung vom Planeten:** In der Galaxie einen Planeten antippen, Dauer und Schiff wählen und direkt dorthin springen. Am Ende kommt das Schiff beim Planeten an.
 - **Werft:** Ressourcen → Bauteile (Rumpf, Triebwerk, Laser, Schild, Hyperantrieb, Navcomputer) → Schiffe. Pro Fraktion gibt es sechs Schiffsklassen vom Sternjäger bis zum Großkampfschiff. Die ersten drei werden über Ränge freigeschaltet, die großen über bestandene Klausuren.
 - **Galaxie:** Mit der Flotte freie Systeme einnehmen (braucht Flottenstärke und Tibanna-Gas). Eroberte Systeme und bestandene Module zahlen täglich **Tribut**, höchstens 7 Tage rückwirkend. Ein dort stationiertes Schiff verdoppelt ihn.
 - **Logbuch:** Kennzahlen, Fokus-Stunden und Missionen pro Woche, Fokus je Modul und Kapitänslog.
+- **☰-Menü:** Rufname, Fraktion, Sektoren, Vorlagen, Aufräumen, Tutorial, Backup und der Schalter für **⚔ Gegenangriffe**: Bleibt ein Fach 14 Tage liegen, greift der Feind den Planeten an. Eine Mission oder ein Sprung dafür wehrt ihn ab und bringt einen Bonus. Verlieren kann man nichts. Standardmäßig aus.
 - Wiederkehrende Missionen (täglich, wöchentlich, monatlich), Rückgängig nach dem Abhaken, Backup als JSON-Datei.
 
 ## Ressourcen

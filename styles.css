@@ -356,3 +356,83 @@ textarea.inp { resize: vertical; }
 .debug-card { border-style: dashed; border-color: var(--amber); }
 .debug-card p { margin: 8px 0; }
 .btn.danger:not(.ghost) { background: color-mix(in srgb, var(--red) 25%, transparent); border-color: var(--red); }
+
+/* ---------- Ankunft nach dem Sprung ---------- */
+.arrive { position: absolute; inset: 0; overflow: hidden; }
+.arrive-planet { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 40px var(--glow)); animation: arrive-zoom 2.6s cubic-bezier(.2,.7,.2,1) both; }
+.arrive-planet svg { display: block; width: min(260px, 62vw); height: auto; }
+.arrive-ship { position: absolute; left: 50%; top: 38%; color: var(--accent2); animation: arrive-ship 2.4s cubic-bezier(.3,.6,.3,1) .5s both; }
+.arrive-ui { position: absolute; inset: auto 0 0; padding: 30px 20px calc(40px + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(transparent, rgba(3,5,10,.92) 35%); display: flex; flex-direction: column; align-items: center; gap: 8px; animation: arrive-ui .6s ease 2.2s both; }
+.arrive-title { font: 700 26px var(--mono); letter-spacing: .06em; color: var(--text); text-shadow: 0 0 20px var(--glow); }
+.arrive-res { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 4px 0 10px; }
+.arrive.static .arrive-planet, .arrive.static .arrive-ship, .arrive.static .arrive-ui { animation: none; }
+.arrive.static .arrive-ship { transform: translate(60px, 70px); }
+@keyframes arrive-zoom { 0% { transform: translate(-50%, -50%) scale(.02); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); } }
+@keyframes arrive-ship { 0% { transform: translate(-50%, 70vh) scale(3) rotate(0deg); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(60px, 70px) scale(1) rotate(0deg); opacity: 1; } }
+@keyframes arrive-ui { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Suche ---------- */
+.search-box { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted); }
+.search-box .search-in { flex: 1; }
+mark { background: color-mix(in srgb, var(--accent) 45%, transparent); color: #fff; border-radius: 3px; padding: 0 1px; }
+.found { display: block; font-size: 12px; margin-top: 2px; }
+
+/* ---------- Für heute / Warten / Falten ---------- */
+.tag.sun { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 50%, transparent); }
+.tag.wait { color: var(--muted); border-style: dashed; }
+.tag.wait.back { color: var(--accent2); border-color: var(--accent); border-style: solid; }
+.wait-box { border: 1px dashed var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.fold { display: flex; width: 100%; align-items: center; gap: 8px; background: none; border: 0; padding: 2px 0; color: var(--accent2); font: inherit; text-align: left; }
+.fold span { margin-left: auto; }
+.wait-toggle { display: block; }
+.today-card > .btn.big { width: 100%; margin-top: 10px; }
+.tpl-btn { flex: none; padding-inline: 10px; }
+
+/* ---------- Picker / Eine Mission / Vorlagen ---------- */
+.picks, .tpls { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 55vh; overflow: auto; }
+.pick, .tpl-row { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; color: var(--text); }
+.pick small, .tpl-row small { display: block; color: var(--muted); font-size: 12px; }
+.tpl-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+.pick.on { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, transparent); }
+.pick:disabled { opacity: .75; }
+.pick-box { flex: none; width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--amber); display: grid; place-items: center; font-size: 13px; }
+.one { display: flex; flex-direction: column; gap: 12px; }
+.one-head { display: flex; gap: 12px; align-items: center; }
+.one-head h2 { font-size: 18px; color: var(--text); }
+.subs li .x:disabled { opacity: .25; }
+
+/* ---------- ☰-Menü ---------- */
+.top-r { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.menu-btn { flex: none; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 18px; line-height: 1; }
+.menu-btn:hover { border-color: var(--accent); }
+
+/* ---------- Bestätigungsfenster ---------- */
+#dialog { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 20px; background: rgba(3, 5, 10, 0); backdrop-filter: blur(0); transition: background .2s, backdrop-filter .2s; }
+#dialog[hidden] { display: none; }
+#dialog.show { background: rgba(3, 5, 10, .72); backdrop-filter: blur(3px); }
+.dlg-card { width: min(380px, 100%); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--bg)), var(--bg)); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: var(--r); padding: 18px 18px 14px; box-shadow: 0 0 40px var(--glow), 0 20px 60px rgba(0,0,0,.6); transform: translateY(12px) scale(.97); opacity: 0; transition: transform .2s, opacity .2s; }
+#dialog.show .dlg-card { transform: none; opacity: 1; }
+.dlg-card p { margin: 10px 0 16px; line-height: 1.5; }
+.dlg-actions { justify-content: flex-end; }
+.btn.danger.solid { background: color-mix(in srgb, var(--red) 28%, transparent); border-color: var(--red); color: #fff; }
+
+/* ---------- Sprung vom Planeten ---------- */
+.jump-here { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.jump-here p { margin: 0; }
+.ship-pick { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.ship-pick button { flex: none; width: 92px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); color: var(--accent2); }
+.ship-pick button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: 0 0 12px var(--glow); }
+.ship-pick small { color: var(--text); font-size: 11px; text-align: center; line-height: 1.25; }
+.ship-pick small i { display: block; color: var(--muted); font-style: normal; font-size: 10px; }
+
+/* ---------- Gegenangriffe ---------- */
+.raid-card { border-color: color-mix(in srgb, var(--red) 60%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--red) 16%, transparent), var(--panel)); }
+.raid-card b { color: var(--red); }
+.raid-box { border: 1px solid color-mix(in srgb, var(--red) 55%, transparent); background: color-mix(in srgb, var(--red) 12%, transparent); border-radius: 10px; padding: 10px; margin: 10px 0; }
+.raid-box b, .raid-tag { color: var(--red); }
+.galaxy .raid-ring { fill: none; stroke: var(--red); stroke-width: 2.5; stroke-dasharray: 6 5; animation: raid-spin 6s linear infinite, raid-pulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.galaxy .raid-mark { fill: var(--red); font-size: 18px; }
+@keyframes raid-spin { to { transform: rotate(360deg); } }
+@keyframes raid-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .galaxy .raid-ring { animation: none; } }
